@@ -1,37 +1,41 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type MealPlan, type InsertMealPlan } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  createMealPlan(plan: InsertMealPlan): Promise<MealPlan>;
+  getMealPlan(id: string): Promise<MealPlan | undefined>;
+  getAllMealPlans(): Promise<MealPlan[]>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private mealPlans: Map<string, MealPlan>;
 
   constructor() {
-    this.users = new Map();
+    this.mealPlans = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createMealPlan(insertPlan: InsertMealPlan): Promise<MealPlan> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const mealPlan: MealPlan = {
+      id,
+      tripConfig: insertPlan.tripConfig,
+      meals: [],
+      shoppingList: [],
+    };
+    this.mealPlans.set(id, mealPlan);
+    return mealPlan;
+  }
+
+  async getMealPlan(id: string): Promise<MealPlan | undefined> {
+    return this.mealPlans.get(id);
+  }
+
+  async getAllMealPlans(): Promise<MealPlan[]> {
+    return Array.from(this.mealPlans.values());
+  }
+
+  updateMealPlan(id: string, mealPlan: MealPlan): void {
+    this.mealPlans.set(id, mealPlan);
   }
 }
 
